@@ -8,7 +8,7 @@ A concise English showcase of the [Digital Doctor Care Lab](https://digital-ther
 
 ## What's inside
 
-- **Conversation:** a focused dialogue area alongside the care workspace, in light or dark mode, with a tabbed layout on mobile.
+- **Conversation:** a focused dialogue area in light or dark mode, with care details one click away behind the Care button.
 - **Current response:** one card for the active skill, selected response move, and status, with a live checklist of each turn's steps.
 - **Skill details:** searchable skills and response moves, expanded on demand under Details.
 - **Care progress:** one ordered list of completed, current, and upcoming care phases.

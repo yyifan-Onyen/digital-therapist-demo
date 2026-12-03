@@ -1,7 +1,7 @@
 'use strict';
 
 const modules = [
-  { id: 'conversation', tag: 'THE DIALOGUE', title: 'Space to start a conversation.', description: 'A focused dialogue area, with your care workspace alongside it. Talk at your pace and revisit the recent exchange.', alt: 'Conversation module with an illustrative exchange between a user and Digital Doctor.' },
+  { id: 'conversation', tag: 'THE DIALOGUE', title: 'Space to start a conversation.', description: 'A focused dialogue area, with care details one click away. Talk at your pace and revisit the recent exchange.', alt: 'Conversation module with an illustrative exchange between a user and Digital Doctor.' },
   { id: 'care-map', tag: 'THE CURRENT RESPONSE', title: 'One place for the current response.', description: 'The active skill, response move, and status come together in one card, with a live checklist of each step while a reply is prepared.', alt: 'Current response card showing the Reflect move, the active OCD / ERP skill, response-ready status, and a completed six-step turn checklist.' },
   { id: 'skills', tag: 'THE SKILL DETAILS', title: 'More detail, when you need it.', description: 'Open Skills & response moves under Details to search registered skills and explore the active skill. The main workspace stays focused.', alt: 'Expanded Skills & response moves section showing skill search, the registered OCD / ERP skill, and its response moves.' },
   { id: 'milestones', tag: 'THE CARE PATH', title: 'A clear sequence, at your pace.', description: 'Follow one ordered list of completed, current, and upcoming phases. Progress follows readiness, rather than a fixed number of turns.', alt: 'Care progress list showing Assessment and Formulation completed, ERP Buy-In current, and subsequent phases upcoming.' },

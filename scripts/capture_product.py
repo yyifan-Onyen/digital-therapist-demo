@@ -94,6 +94,13 @@ def open_product(browser, html, viewport, scale, violations):
     return page
 
 
+def open_care(page):
+    """Open the care panel, which the product hides behind the Care button by default."""
+    page.locator("#careToggle").click()
+    page.wait_for_function("document.getElementById('workspace').dataset.care === 'open'")
+    page.evaluate("document.activeElement && document.activeElement.blur()")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--html", type=Path, help="Capture an explicitly exported HTML file instead of the public UI")
@@ -104,16 +111,18 @@ def main():
     violations = []
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        # The overview keeps the hero's 1440 x 1000 frame and also supplies the conversation view.
+        # The overview keeps the hero's 1440 x 1000 frame, with the Care panel opened beside the
+        # conversation, and also supplies the conversation view.
         page = open_product(browser, html, {"width": 1440, "height": 1000}, 1, violations)
+        open_care(page)
         page.screenshot(path=str(assets / "platform-overview.png"))
         page.locator("#conversationPane").screenshot(path=str(assets / "module-conversation.png"))
         page.close()
 
-        # Module crops use the product's tablet layout, where Care cards span the full width,
-        # at 2x so the landscape showcase stage stays sharp.
+        # Module crops use the product's tablet layout, where the open Care panel spans the full
+        # width, at 2x so the landscape showcase stage stays sharp.
         page = open_product(browser, html, TABLET, 2, violations)
-        page.locator("#tabCare").click()
+        open_care(page)
         page.locator("#guideCard").screenshot(path=str(assets / "module-care-map.png"))
         page.locator(".progress-card").screenshot(path=str(assets / "module-milestones.png"))
         page.locator("#skillLibrary").evaluate("el => { el.open = true; }")
