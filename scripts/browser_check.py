@@ -27,7 +27,7 @@ def main():
         assert response.status == 200
         page.evaluate("document.fonts.ready")
         assert page.locator("html").get_attribute("lang") == "en"
-        demo = page.get_by_role("link", name="Try the demo", exact=True)
+        demo = page.get_by_role("link", name="Start demo", exact=True)
         assert demo.is_visible()
         assert demo.get_attribute("href") == "https://digital-therapist.azurewebsites.net/?demo=1"
         for index, tab in enumerate(page.locator(".module-tab").all()):
