@@ -21,8 +21,8 @@ SCENES = [
      "A dedicated dialogue area.<br>Your care workspace, right alongside.", "module-conversation.png", "conversation",
      "A dedicated space for dialogue, with the care workspace alongside it."),
     (8, "02 / CURRENT RESPONSE", "One place for<br><em>the response.</em>",
-     "The active skill. The response move.<br>One clear status card.", "module-care-map.png", "care-map",
-     "One response card brings together the active skill, selected response move, and processing status."),
+     "The active skill. The response move.<br>Each step of the turn, live.", "module-care-map.png", "care-map",
+     "One response card brings together the active skill, the selected response move, and a live checklist of each turn."),
     (8, "03 / SKILL DETAILS", "More detail,<br><em>when you need it.</em>",
      "Open Skills &amp; response moves.<br>Keep the main workspace focused.", "module-skills.png", "skills",
      "Open Skills and response moves under Details to search skills and explore the active response moves."),
@@ -51,7 +51,7 @@ h1{font:500 49px/1.13 'Fraunces',Georgia,serif;letter-spacing:-2px;margin:0}em{f
 .stage:before{content:'';position:absolute;inset:-26px 12px;border:1px solid #dfe5d4;border-radius:50%;z-index:-1;transform:rotate(-12deg)}
 .stage img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:6px;box-shadow:0 15px 30px -10px #283d2a55}
 .stage.overview img{width:100%;height:100%;object-fit:cover;object-position:top}.stage.conversation img{height:100%;width:82%;object-fit:cover;object-position:top}
-.stage.care-map img{width:100%}.stage.skills img{height:100%;width:auto}.stage.memory img{height:100%}.stage.formulation img{width:100%}
+.stage.care-map img{width:100%}.stage.skills img{height:100%;width:auto}.stage.formulation img{width:100%}
 .footer{position:absolute;left:55px;right:55px;bottom:29px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #d9dfce;padding-top:18px;font-size:8px;color:#98a18c;letter-spacing:1px}
 .dots{display:flex;gap:6px}.dots i{display:block;width:26px;height:3px;background:#d2dbc4}.dots i.on{background:#72905c}
 .caption-space{position:absolute;bottom:72px;left:55px;font-size:9px;color:#8b977d;letter-spacing:.4px}

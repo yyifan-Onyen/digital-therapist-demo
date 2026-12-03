@@ -8,8 +8,8 @@ A concise English showcase of the [Digital Doctor Care Lab](https://digital-ther
 
 ## What's inside
 
-- **Conversation:** a focused dialogue area alongside the care workspace.
-- **Current response:** one card for the active skill, selected response move, and processing status.
+- **Conversation:** a focused dialogue area alongside the care workspace, in light or dark mode, with a tabbed layout on mobile.
+- **Current response:** one card for the active skill, selected response move, and status, with a live checklist of each turn's steps.
 - **Skill details:** searchable skills and response moves, expanded on demand under Details.
 - **Care progress:** one ordered list of completed, current, and upcoming care phases.
 - **Memory Cabinet:** recent dialogue, continuity summaries, topics, and reminders.
@@ -44,7 +44,7 @@ Optional authoring dependencies: Python 3.10+, Playwright with Chromium, and FFm
 ```sh
 python3 -m pip install playwright
 python3 -m playwright install chromium --only-shell
-python3 scripts/capture_product.py
+python3 scripts/capture_product.py   # PLAYWRIGHT_BROWSERS_PATH may point at an existing browser directory
 python3 scripts/render_video.py
 python3 scripts/check_site.py
 ```

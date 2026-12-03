@@ -37,8 +37,61 @@ MEMORY = {"recent": RECENT, "archived_turn_count": 4, "account_archive_count": 4
           "long_term": {"summary": "Illustrative profile: recurring doubt around leaving home, followed by repeated checking. The conversation is exploring this pattern and readiness for next steps.",
                         "topics": ["Checking", "Uncertainty", "Daily routines"],
                         "reminders": ["Continue exploring the checking cycle at the user's pace."]}}
+STEPS = [("safety", "Safety check"), ("plan", "Choose response"), ("evidence", "Gather evidence"),
+         ("draft", "Draft reply"), ("review", "Clinical review"), ("commit", "Save progress")]
 ACTIVITY = {"revision": 3, "status": "complete", "skill_id": "ocd_erp", "skill_version": "1.2.0",
-            "move": "reflect", "depth": "brief", "authorized": True, "phase_id": 3, "phase_title": "ERP Buy-In"}
+            "move": "reflect", "depth": "brief", "authorized": True, "phase_id": 3, "phase_title": "ERP Buy-In",
+            "steps": [{"id": key, "label": label, "status": "done"} for key, label in STEPS], "elapsed_ms": 6400}
+SKILLS = {"total": 1, "items": [{"skill_id": "ocd_erp", "name": "OCD / ERP", "version": "1.2.0",
+                                 "description": "Versioned domain skills for OCD / ERP."}]}
+FIXTURES = {
+    "/api/state": {"snapshot": SNAPSHOT},
+    "/api/auth/me": {"username": "Demo profile"},
+    "/api/auth/accounts": {"accounts": ["Demo profile"]},
+    "/api/memory": MEMORY,
+    "/api/activity": ACTIVITY,
+    "/api/skills": SKILLS,
+}
+TABLET = {"width": 760, "height": 1000}
+STILL = "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important} .stream{scroll-behavior:auto!important}"
+
+
+def open_product(browser, html, viewport, scale, violations):
+    """Open the product page with every request answered locally from synthetic fixtures."""
+    page = browser.new_page(viewport=viewport, device_scale_factor=scale, color_scheme="light", reduced_motion="reduce")
+    page.on("pageerror", lambda error: violations.append(f"page error: {error}"))
+
+    def intercept(route):
+        request = route.request
+        url = urlparse(request.url)
+        if url.hostname != urlparse(ORIGIN).hostname:
+            violations.append(f"external request blocked: {request.url}")
+            route.abort()
+        elif url.path == "/":
+            route.fulfill(status=200, content_type="text/html", body=html)
+        elif not url.path.startswith("/api/"):
+            route.fulfill(status=404, body="")
+        elif request.method != "GET":
+            # Capture must never sign in, send a message, reset a session, or call a model.
+            violations.append(f"blocked {request.method} {url.path}")
+            route.abort()
+        else:
+            payload = FIXTURES.get(url.path)
+            route.fulfill(status=200 if payload else 404, content_type="application/json", body=json.dumps(payload or {}))
+
+    page.route("**/*", intercept)
+    page.goto(ORIGIN, wait_until="networkidle")
+    page.wait_for_function("document.querySelectorAll('.message').length === 4")
+    page.wait_for_function("document.querySelectorAll('#turnSteps .step[data-status=\"done\"]').length === 6")
+    page.wait_for_function("document.querySelectorAll('.skill-result').length === 1")
+    page.add_style_tag(content=STILL)
+    # Label the session as illustrative so the capture never reads as a real person's account.
+    page.evaluate("""() => {
+      setConnection('demo', 'Illustrative demo');
+      document.activeElement && document.activeElement.blur();
+      document.getElementById('chatStream').scrollTop = 0;
+    }""")
+    return page
 
 
 def main():
@@ -48,56 +101,32 @@ def main():
     html = args.html.read_text() if args.html else urlopen(ORIGIN, timeout=30).read().decode()
     assets = ROOT / "assets"
     assets.mkdir(exist_ok=True)
+    violations = []
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        page = browser.new_page(viewport={"width": 1440, "height": 1000}, device_scale_factor=1)
-        failures = []
-        page.on("pageerror", lambda error: failures.append(str(error)))
-
-        def intercept(route):
-            url = urlparse(route.request.url)
-            if url.hostname != urlparse(ORIGIN).hostname:
-                route.continue_()
-                return
-            if url.path == "/":
-                route.fulfill(status=200, content_type="text/html", body=html)
-                return
-            if url.path.startswith("/api/"):
-                if route.request.method != "GET":
-                    raise RuntimeError("Capture must never mutate a profile or call a model")
-                payload = {
-                    "/api/state": {"snapshot": SNAPSHOT},
-                    "/api/auth/me": {"username": "DEMO PROFILE"},
-                    "/api/memory": MEMORY,
-                    "/api/activity": ACTIVITY,
-                    "/api/skills": {"total": 1, "items": [{"skill_id": "ocd_erp", "name": "OCD / ERP", "version": "1.2.0", "description": "Versioned domain skills for OCD / ERP."}]},
-                }.get(url.path)
-                route.fulfill(status=200 if payload else 404, content_type="application/json", body=json.dumps(payload or {}))
-                return
-            route.fulfill(status=404, body="")
-
-        page.route("**/*", intercept)
-        page.goto(ORIGIN, wait_until="networkidle")
-        page.wait_for_function("document.querySelectorAll('.message').length === 4")
-        page.evaluate("document.fonts.ready")
-        page.add_style_tag(content="*{animation:none!important;transition:none!important} .stream{scroll-behavior:auto!important}")
-        page.evaluate("document.getElementById('connectionBadge').textContent='ILLUSTRATIVE DEMO'; document.getElementById('chatStream').scrollTop=0")
+        # The overview keeps the hero's 1440 x 1000 frame and also supplies the conversation view.
+        page = open_product(browser, html, {"width": 1440, "height": 1000}, 1, violations)
         page.screenshot(path=str(assets / "platform-overview.png"))
-        for name, selector in [("conversation", ".conversation"), ("care-map", ".guide-card"),
-                               ("skills", ".skill-deck"), ("milestones", ".milestone-deck")]:
-            if name == "skills":
-                page.locator("#skillLibrary").evaluate("el => el.open = true")
-            page.locator(selector).screenshot(path=str(assets / f"module-{name}.png"))
-            if name == "skills":
-                page.locator("#skillLibrary").evaluate("el => el.open = false")
-        page.locator("#formulation").evaluate("el => el.open = true")
+        page.locator("#conversationPane").screenshot(path=str(assets / "module-conversation.png"))
+        page.close()
+
+        # Module crops use the product's tablet layout, where Care cards span the full width,
+        # at 2x so the landscape showcase stage stays sharp.
+        page = open_product(browser, html, TABLET, 2, violations)
+        page.locator("#tabCare").click()
+        page.locator("#guideCard").screenshot(path=str(assets / "module-care-map.png"))
+        page.locator(".progress-card").screenshot(path=str(assets / "module-milestones.png"))
+        page.locator("#skillLibrary").evaluate("el => { el.open = true; }")
+        page.locator("#skillLibrary").screenshot(path=str(assets / "module-skills.png"))
+        page.locator("#formulation").evaluate("el => { el.open = true; }")  # exclusive accordion closes the skills panel
         page.locator("#formulation").screenshot(path=str(assets / "module-formulation.png"))
         page.locator("#memoryOpen").click()
         page.locator("#longTab").click()
         page.locator("#memoryDialog").screenshot(path=str(assets / "module-memory.png"))
-        if failures:
-            raise RuntimeError(f"Product capture errors: {failures}")
+        page.close()
         browser.close()
+    if violations:
+        raise RuntimeError(f"Product capture problems: {violations}")
     print("Captured seven product views using synthetic API fixtures only.")
 
 
